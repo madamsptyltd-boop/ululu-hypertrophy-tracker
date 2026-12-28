@@ -80,7 +80,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   background: rgba(12, 15, 20, 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
-  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+  padding: calc(16px + env(safe-area-inset-top)) 12px 10px;
 }
 html[data-theme="light"] .app-header { background: rgba(241, 245, 249, 0.94); }
 .hdr-top {
@@ -380,7 +380,7 @@ main {
 }
 .sync-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1.45fr 0.72fr 0.88fr;
   gap: 8px;
   margin-top: 10px;
 }
@@ -882,10 +882,17 @@ document.querySelectorAll(".nav-btn").forEach(btn => {
   btn.onclick = () => { S.tab = btn.dataset.tab; save(); render(); window.scrollTo(0, 0); };
 });
 
+function isValidExecUrl(u) {
+  return u.includes("script.google.com/macros/s/") && u.endsWith("/exec");
+}
 async function syncWorkout(payload, btn) {
   const url = (S.syncUrl || "").trim();
   if (!url) {
     notify("Add your Apps Script Web App URL in the Sync tab first.");
+    return;
+  }
+  if (!isValidExecUrl(url)) {
+    notify("Use your deployed Apps Script Web App URL ending in /exec");
     return;
   }
   if (btn) { btn.disabled = true; btn.textContent = "Syncing..."; }
@@ -895,13 +902,11 @@ async function syncWorkout(payload, btn) {
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     });
-    let ok = res.ok;
-    try {
-      const j = await res.json();
-      if (j && j.ok === false) throw new Error(j.error || "Sync failed");
-      ok = true;
-    } catch (_) {}
-    if (!ok) throw new Error("HTTP " + res.status);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const rawText = await res.text();
+    let j = null;
+    try { j = JSON.parse(rawText); } catch (_) {}
+    if (j && j.ok === false) throw new Error(j.error || "Sync failed");
     S.synced[payload.week + ":" + payload.dayId] = payload.date;
     save();
     notify("Synced " + payload.workoutType + " (" + payload.duration + " min) to Workout Log.");
@@ -1330,11 +1335,16 @@ function renderSync(m) {
   sc.querySelector("#pingUrl").onclick = async ev => {
     const u = sc.querySelector("#urlIn").value.trim();
     if (!u) { notify("Enter your Apps Script Web App URL first."); return; }
+    if (!isValidExecUrl(u)) { notify("Use your deployed Apps Script Web App URL ending in /exec"); return; }
     S.syncUrl = u; save();
     const btn = ev.currentTarget; btn.disabled = true; btn.textContent = "Testing...";
     try {
       const res = await fetch(u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "ping" }) });
       if (!res.ok) throw new Error("HTTP " + res.status);
+      const rawText = await res.text();
+      let j = null;
+      try { j = JSON.parse(rawText); } catch (_) {}
+      if (!j || j.ok !== true) throw new Error((j && j.error) ? j.error : "Unexpected response from Web App");
       notify("Connected to Workout Log successfully.");
     } catch (err) {
       notify("Test failed: " + (err && err.message ? err.message : "Check deployment access"));
