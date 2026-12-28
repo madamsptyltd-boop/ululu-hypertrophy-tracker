@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.json">
+<title>ULULU 5-Day Hypertrophy Tracker</title>
+<style>
+:root {
+  --bg: #0c0f14;
+  --surface: #151a22;
+  --surface2: #1c2330;
+  --border: #283141;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #f59e0b;
+  --accent-dim: rgba(245, 158, 11, 0.16);
+  --green: #10b981;
+  --green-dim: rgba(16, 185, 129, 0.18);
+  --sky: #38bdf8;
+  --sky-dim: rgba(56, 189, 248, 0.15);
+  --rose: #f43f5e;
+  --rose-dim: rgba(244, 63, 94, 0.16);
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --nav-h: 64px;
+}
+html[data-theme="light"] {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface2: #f8fafc;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #d97706;
+  --accent-dim: rgba(217, 119, 6, 0.12);
+  --green: #059669;
+  --green-dim: rgba(5, 150, 105, 0.12);
+  --sky: #0284c7;
+  --sky-dim: rgba(2, 132, 199, 0.12);
+  --rose: #e11d48;
+  --rose-dim: rgba(225, 29, 72, 0.12);
+  --shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+}
+button, input, select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+}
+button { cursor: pointer; font-weight: 600; transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease; }
+button:active { transform: scale(0.97); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Header */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(12, 15, 20, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+}
+html[data-theme="light"] .app-header { background: rgba(241, 245, 249, 0.94); }
+.hdr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 680px;
+  margin: 0 auto 8px;
+}
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.brand h1 { font-size: 1rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+.hdr-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.icon-btn {
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 15px;
+}
+.icon-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.rir-badge {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.install-pill {
+  min-height: 32px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #0c0f14;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.install-pill[hidden] { display: none; }
+
+.pill-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 680px;
+  margin: 0 auto;
+  padding-bottom: 2px;
+}
+.pill-strip::-webkit-scrollbar { display: none; }
+.wk-pill {
+  flex: 1 0 auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.wk-pill.on { background: var(--accent); border-color: var(--accent); color: #0c0f14; }
+.day-strip { margin-top: 6px; }
+.day-pill {
+  flex: 1 0 0;
+  min-width: 60px;
+  min-height: 42px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  font-size: 12.5px;
+}
+.day-pill small { font-size: 9.5px; font-weight: 500; opacity: 0.85; }
+.day-pill.on { background: var(--surface2); border-color: var(--accent); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.day-pill.done { border-color: var(--green); }
+.day-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; margin-left: 3px; }
+
+/* Main Container */
+main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 12px 12px calc(158px + env(safe-area-inset-bottom));
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+}
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.muted { color: var(--muted); font-size: 12.5px; }
+.est-note { color: var(--accent); font-size: 12px; font-weight: 500; }
+
+/* Banner */
+.day-banner h2 { margin: 0 0 2px; font-size: 1.15rem; letter-spacing: -0.01em; }
+.progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface2);
+  overflow: hidden;
+  margin-top: 9px;
+}
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius: 999px; transition: width 0.25s ease; }
+
+/* Badges & Chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.chip-primary { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(245, 158, 11, 0.35); }
+.chip-sec { background: var(--sky-dim); color: var(--sky); }
+.chip-rest { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+.status-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--surface2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.status-pill.G { background: var(--green-dim); color: var(--green); border-color: var(--green); }
+.status-pill.A { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+.status-pill.R { background: var(--rose-dim); color: var(--rose); border-color: var(--rose); }
+
+/* Exercise Card */
+.ex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.ex-title { margin: 0; font-size: 1.02rem; font-weight: 700; line-height: 1.25; }
+.swap-btn {
+  min-width: 38px;
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 14px;
+  border-radius: 9px;
+  background: var(--surface2);
+  color: var(--muted);
+}
+.swap-btn.swapped { border-color: var(--sky); color: var(--sky); background: var(--sky-dim); }
+.swap-drawer {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1px dashed var(--border);
+}
+.swap-opt {
+  width: 100%;
+  text-align: left;
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.swap-opt.on { border-color: var(--accent); color: var(--accent); }
+
+.target-line {
+  margin: 8px 0 4px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.eq-note-in {
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 10px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* Set grid */
+.set-hdr, .set-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 0.72fr) 44px 36px;
+  gap: 5px;
+  align-items: center;
+}
+.set-hdr {
+  margin-top: 10px;
+  padding-bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.set-hdr span:nth-child(n+2) { text-align: center; }
+.set-row { margin-bottom: 6px; }
+.set-row.done input { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.07); }
+.set-idx { font-size: 12.5px; font-weight: 700; color: var(--muted); text-align: center; }
+.set-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 6px;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.done-btn {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 18px;
+  border: 1px solid var(--border);
+}
+.done-btn.checked { background: var(--green); border-color: var(--green); color: #052e16; }
+.del-btn {
+  width: 36px;
+  min-width: 36px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 17px;
+}
+.add-set-btn {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Primary Action & Form */
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0c0f14;
+  font-weight: 800;
+}
+.btn-green {
+  background: var(--green);
+  border-color: var(--green);
+  color: #052e16;
+  font-weight: 800;
+}
+.btn-danger {
+  background: var(--rose-dim);
+  border-color: var(--rose);
+  color: var(--rose);
+}
+.sync-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.sync-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.sync-grid input, .sync-grid select { width: 100%; min-width: 0; font-size: 13.5px; padding: 6px 8px; }
+
+/* Volume bars */
+.vol-item { margin-bottom: 12px; }
+.vol-bar-bg {
+  position: relative;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--surface2);
+  overflow: hidden;
+  margin-top: 5px;
+}
+.vol-bar-plan { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+.vol-bar-done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; transition: width 0.25s ease; }
+.seg-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.seg-toggle button.on { background: var(--accent); color: #0c0f14; border-color: var(--accent); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { border-bottom: 1px solid var(--border); padding: 6px 5px; text-align: left; white-space: nowrap; }
+th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }
+.plan-row { display: grid; grid-template-columns: minmax(0, 1fr) 54px 54px 66px 56px; gap: 5px; align-items: center; margin-bottom: 6px; font-size: 12.5px; }
+.plan-row input { width: 100%; min-width: 0; min-height: 38px; padding: 4px; text-align: center; font-size: 13px; }
+.cal-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.cal-cell {
+  border-radius: 8px;
+  padding: 6px 2px;
+  text-align: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+.cal-cell.upper { border-color: rgba(245, 158, 11, 0.55); }
+.cal-cell.lower { border-color: rgba(56, 189, 248, 0.55); }
+.cal-cell.off { opacity: 0.55; }
+
+/* Rest Timer Dock */
+#restDock {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(var(--nav-h) + 10px + env(safe-area-inset-bottom));
+  max-width: 660px;
+  margin: 0 auto;
+  z-index: 30;
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  display: none;
+}
+#restDock.show { display: block; }
+.rest-time { font-size: 1.45rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1; }
+.rest-prog { height: 5px; border-radius: 999px; background: var(--surface2); overflow: hidden; margin-top: 7px; }
+.rest-prog-fill { height: 100%; background: var(--accent); transition: width 0.25s linear; }
+.rest-btn { min-height: 36px; padding: 4px 10px; font-size: 12.5px; border-radius: 9px; }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgba(12, 15, 20, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+html[data-theme="light"] .bottom-nav { background: rgba(255, 255, 255, 0.96); }
+.nav-btn {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  min-height: 58px;
+}
+.nav-btn.on { color: var(--accent); }
+.nav-btn svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Toast */
+#toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  background: var(--surface);
+  border: 1.5px solid var(--green);
+  color: var(--text);
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  display: none;
+  max-width: 92vw;
+}
+#toast.show { display: block; }
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="hdr-top">
+    <div class="brand">
+      <span class="brand-mark">UL</span>
+      <h1>ULULU Hypertrophy</h1>
+    </div>
+    <div class="hdr-actions">
+      <button class="install-pill" id="installHdrBtn" hidden aria-label="Install app to Home Screen">Install</button>
+      <span class="rir-badge" id="rirBadge">2 RIR</span>
+      <button class="icon-btn active" id="autoRestBtn" title="Auto-start rest timer" aria-label="Toggle auto rest timer">⏱</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle theme">☀</button>
+    </div>
+  </div>
+  <div class="pill-strip" id="weekStrip"></div>
+  <div class="pill-strip day-strip" id="dayStrip"></div>
+</header>
+
+<main id="main"></main>
+
+<div id="restDock" aria-live="polite">
+  <div class="row between" style="flex-wrap:nowrap;">
+    <div style="min-width:0;">
+      <div class="muted" id="restLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Rest Timer</div>
+      <div class="rest-time" id="restTime">02:00</div>
+    </div>
+    <div class="row" style="gap:5px;flex-wrap:nowrap;">
+      <button class="rest-btn" id="restMinus">−15s</button>
+      <button class="rest-btn" id="restPlus">+15s</button>
+      <button class="rest-btn" id="restToggle">Pause</button>
+      <button class="rest-btn btn-primary" id="restSkip">Skip</button>
+    </div>
+  </div>
+  <div class="rest-prog"><div class="rest-prog-fill" id="restProgFill" style="width:100%;"></div></div>
+</div>
+
+<nav class="bottom-nav" aria-label="Primary navigation">
+  <button class="nav-btn" data-tab="train">
+    <svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+    <span>Train</span>
+  </button>
+  <button class="nav-btn" data-tab="volume">
+    <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+    <span>Volume</span>
+  </button>
+  <button class="nav-btn" data-tab="plan">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <span>Plan</span>
+  </button>
+  <button class="nav-btn" data-tab="sync">
+    <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16M3 12A9 9 0 0 1 18.4 5.6L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>
+    <span>Sync</span>
+  </button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const DATA = {"meta":{"title":"ULULU 5-Day Hypertrophy Tracker","storageKey":"ululu-hypertrophy-v1","appId":"ululu-v1","version":1,"schedule":"Mon Upper A · Tue Lower A · Wed Upper B · Thu Off · Fri Lower B · Sat Upper C · Sun Off"},"weeks":{"1":{"rir":"2","label":"Baseline","note":"Seeded from Week 5 actuals · dial in new slots at ~2 RIR"},"2":{"rir":"2","label":"Build","note":"+1 rep per set (double progression)"},"3":{"rir":"1–2","label":"Push","note":"+1 rep, or add smallest load step once above top of range"},"4":{"rir":"1","label":"Peak","note":"Keep progressing · 1 RIR on final sets"},"5":{"rir":"0–1","label":"Overreach","note":"Hard week: +1 set on priority upper lifts (0–1 RIR)"},"6":{"rir":"3","label":"Deload","note":"Recovery week: −1 set, ~90% load, stop cleanly at 3 RIR"}},"muscleGroups":[{"id":"chest","label":"Chest","mev":10,"mavLow":12,"mavHigh":18,"priority":"Upper Priority"},{"id":"back","label":"Back (Lats & Upper)","mev":10,"mavLow":12,"mavHigh":16,"priority":"Upper Priority"},{"id":"side_delts","label":"Side Delts","mev":8,"mavLow":10,"mavHigh":16,"priority":"Upper Priority"},{"id":"rear_delts","label":"Rear Delts","mev":4,"mavLow":6,"mavHigh":12,"priority":"Upper Balance"},{"id":"biceps","label":"Biceps","mev":6,"mavLow":8,"mavHigh":14,"priority":"Upper Arms"},{"id":"triceps","label":"Triceps","mev":6,"mavLow":8,"mavHigh":14,"priority":"Upper Arms"},{"id":"quads","label":"Quads","mev":8,"mavLow":10,"mavHigh":14,"priority":"Lower Growth"},{"id":"hamstrings","label":"Hamstrings & Glutes","mev":8,"mavLow":10,"mavHigh":14,"priority":"Lower Growth"},{"id":"calves","label":"Calves","mev":6,"mavLow":8,"mavHigh":12,"priority":"Lower Growth"},{"id":"abs","label":"Abs","mev":4,"mavLow":4,"mavHigh":8,"priority":"Core"}],"days":[{"id":"upper-a","short":"U-A","label":"Upper A","name":"Day 1 · Upper A","focus":"Upper Chest, Lats & Long-Head Triceps","exercises":[{"id":"incline-press","name":"Incline HS / Smith Press","muscle":"chest","primary":"Upper Chest","secondary":["Front Delts","Triceps"],"secondaryGroups":["triceps"],"sets":4,"lo":6,"hi":8,"kg":52.5,"startReps":6,"inc":2.5,"restSec":180,"compound":true,"w5Bonus":true,"defaultNote":"HS incline plates","basis":"Week 5 HS incline: 53.6 kg × 6 @2","estimated":false,"swaps":[{"name":"Incline DB Press (30°)","kg":40,"inc":2.5,"note":"Per dumbbell"}]},{"id":"lat-pulldown","name":"Neutral-Grip Lat Pulldown","muscle":"back","primary":"Lats","secondary":["Biceps","Mid-Back"],"secondaryGroups":["biceps"],"sets":3,"lo":6,"hi":9,"kg":105,"startReps":6,"inc":2.5,"restSec":180,"compound":true,"w5Bonus":true,"defaultNote":"Full scapular stretch at top","basis":"Week 5 pulldown: 108 kg × 6 @2","estimated":false,"swaps":[{"name":"Weighted Neutral Chin-Up","kg":0,"inc":2.5,"note":"0 kg = BW; add belt load"}]},{"id":"cable-flye","name":"Seated Cable Flye (Stretch)","muscle":"chest","primary":"Mid / Lower Chest","secondary":["Front Delts"],"secondaryGroups":[],"sets":3,"lo":10,"hi":14,"kg":17.5,"startReps":10,"inc":1.25,"restSec":90,"compound":false,"w5Bonus":false,"defaultNote":"Per side · deep stretch pause","basis":"Estimated from pec deck 82 kg × 11 — adjust W1","estimated":true,"swaps":[{"name":"Pec Deck Flye","kg":82,"inc":2.5,"note":"Week 5 logged 82 kg × 11"}]},{"id":"cs-tbar-row","name":"Chest-Supported T-Bar / Neutral Row","muscle":"back","primary":"Mid-Back & Traps","secondary":["Rear Delts","Biceps"],"secondaryGroups":["rear_delts","biceps"],"sets":3,"lo":6,"hi":9,"kg":70,"startReps":7,"inc":2.5,"restSec":150,"compound":true,"w5Bonus":false,"defaultNote":"Chest braced · pause at contraction","basis":"Week 5 CS neutral row: 70 kg × 7 @2","estimated":false,"swaps":[{"name":"Seated Cable Row (Neutral)","kg":75,"inc":2.5,"note":"Keep torso braced"}]},{"id":"hs-lat-a","name":"Hammer Strength Lateral Raise","muscle":"side_delts","primary":"Side Delts","secondary":[],"secondaryGroups":[],"sets":4,"lo":10,"hi":14,"kg":53,"startReps":10,"inc":2.5,"restSec":90,"compound":false,"w5Bonus":true,"defaultNote":"HS lateral raise machine","basis":"Week 5 preferred swap: HS lateral 53 kg × 10 @2","estimated":false,"swaps":[{"name":"DB Lateral Raise","kg":10,"inc":1,"note":"Per dumbbell"}]},{"id":"oh-cable-tri","name":"Overhead Cable Triceps Ext","muscle":"triceps","primary":"Triceps (Long Head)","secondary":[],"secondaryGroups":[],"sets":4,"lo":10,"hi":14,"kg":25,"startReps":10,"inc":1.25,"restSec":90,"compound":false,"w5Bonus":true,"defaultNote":"Rope/katana · full elbow flexion stretch","basis":"Estimated from skull 17.5 kg / pushdown 32.5 kg — adjust W1","estimated":true,"swaps":[{"name":"Supine OH DB Skull Crusher","kg":17.5,"inc":1.25,"note":"Week 5 logged 17.5 kg × 10"}]}]},{"id":"lower-a","short":"L-A","label":"Lower A","name":"Day 2 · Lower A","focus":"Quads, Standing Calves & Abs","exercises":[{"id":"hack-squat","name":"Hack Squat (Full Depth)","muscle":"quads","primary":"Quads","secondary":["Glutes","Adductors"],"secondaryGroups":["hamstrings"],"sets":3,"lo":6,"hi":8,"kg":185,"startReps":6,"inc":5,"restSec":210,"compound":true,"w5Bonus":false,"defaultNote":"Incl. 30 kg sled · controlled eccentric","basis":"Week 5 hack squat: 185 kg × 6 @2","estimated":false,"swaps":[{"name":"Smith Machine Squat","kg":110,"inc":2.5,"note":"Feet slightly forward for quad bias"}]},{"id":"lp-close","name":"Low / Close-Stance Leg Press","muscle":"quads","primary":"Quads","secondary":["Glutes"],"secondaryGroups":[],"sets":3,"lo":8,"hi":10,"kg":175,"startReps":8,"inc":5,"restSec":180,"compound":true,"w5Bonus":false,"defaultNote":"Feet low on sled · knee flexion focus","basis":"Week 5 close leg press: 175 kg × 8 @2","estimated":false,"swaps":[{"name":"Pendulum Squat","kg":80,"inc":2.5,"note":"Full knee bend"}]},{"id":"leg-curl-a","name":"Lying / Seated Leg Curl","muscle":"hamstrings","primary":"Hamstrings","secondary":[],"secondaryGroups":[],"sets":3,"lo":8,"hi":12,"kg":50,"startReps":8,"inc":2.5,"restSec":120,"compound":false,"w5Bonus":false,"defaultNote":"Hips pinned to pad","basis":"Week 5 leg curl: 50 kg × 8 @2","estimated":false,"swaps":[{"name":"Seated Leg Curl","kg":60,"inc":2.5,"note":"Hip-flexed stretch"}]},{"id":"leg-ext","name":"Leg Extension (Stretch Pause)","muscle":"quads","primary":"Quads (Rectus Femoris)","secondary":[],"secondaryGroups":[],"sets":3,"lo":10,"hi":14,"kg":125,"startReps":10,"inc":5,"restSec":90,"compound":false,"w5Bonus":false,"defaultNote":"HS IL-LE · 1 s pause at bottom stretch","basis":"Week 5 leg extension: 125 kg × 10 @2","estimated":false,"swaps":[{"name":"Single-Leg Extension","kg":55,"inc":2.5,"note":"Per leg"}]},{"id":"stand-calf","name":"Standing Calf Raise (2 s Pause)","muscle":"calves","primary":"Calves (Gastrocnemius)","secondary":[],"secondaryGroups":[],"sets":4,"lo":10,"hi":14,"kg":115,"startReps":10,"inc":5,"restSec":90,"compound":false,"w5Bonus":false,"defaultNote":"2 s pause at full dorsiflexion stretch","basis":"Week 5 standing calf: 115 kg × 10 @2","estimated":false,"swaps":[{"name":"Leg-Press Calf Raise","kg":150,"inc":5,"note":"Straight knee"}]},{"id":"ab-crunch","name":"Machine Ab Crunch","muscle":"abs","primary":"Abs","secondary":[],"secondaryGroups":[],"sets":2,"lo":12,"hi":16,"kg":25,"startReps":12,"inc":2.5,"restSec":75,"compound":false,"w5Bonus":false,"defaultNote":"Flex spine · exhale at peak","basis":"Week 5 ab crunch: 25 kg × 10 @2","estimated":false,"swaps":[{"name":"Decline Weighted Crunch","kg":10,"inc":2.5,"note":"Plate held at chest"}]}]},{"id":"upper-b","short":"U-B","label":"Upper B","name":"Day 3 · Upper B","focus":"Delts, Upper Back, Mid Chest & Biceps","exercises":[{"id":"db-ohp","name":"75° Seated DB Shoulder Press","muscle":"side_delts","countsAsDirect":"front_delts","primary":"Front & Side Delts","secondary":["Upper Chest","Triceps"],"secondaryGroups":["side_delts","chest","triceps"],"sets":3,"lo":6,"hi":8,"kg":40,"startReps":6,"inc":2.5,"restSec":180,"compound":true,"w5Bonus":false,"defaultNote":"Per dumbbell · 75° bench","basis":"Week 5 DB shoulder press: 40 kg × 6 @2","estimated":false,"swaps":[{"name":"Machine Shoulder Press","kg":70,"inc":2.5,"note":"Plate-loaded or pin"}]},{"id":"wide-row","name":"Wide-Grip CS / Cable Row","muscle":"back","primary":"Upper Back & Rhomboids","secondary":["Rear Delts","Biceps"],"secondaryGroups":["rear_delts","biceps"],"sets":3,"lo":8,"hi":10,"kg":90,"startReps":8,"inc":2.5,"restSec":150,"compound":true,"w5Bonus":true,"defaultNote":"Elbows 45–60° flare · full protraction","basis":"Week 5 upper row: 90 kg × 9 @2","estimated":false,"swaps":[{"name":"Chest-Supported Wide Row","kg":65,"inc":2.5,"note":"Upper-back bias"}]},{"id":"flat-press","name":"Flat Machine / DB Press","muscle":"chest","primary":"Mid Chest","secondary":["Triceps","Front Delts"],"secondaryGroups":["triceps"],"sets":3,"lo":6,"hi":9,"kg":42.5,"startReps":7,"inc":2.5,"restSec":180,"compound":true,"w5Bonus":true,"defaultNote":"Flat machine plates (or 45 kg DBs)","basis":"Week 5 flat machine press: 43.2 kg × 7 @2","estimated":false,"swaps":[{"name":"Flat DB Press","kg":45,"inc":2.5,"note":"Per dumbbell"}]},{"id":"cable-lat-b","name":"Lean-Away Cable Lateral Raise","muscle":"side_delts","primary":"Side Delts (Lengthened)","secondary":[],"secondaryGroups":[],"sets":3,"lo":12,"hi":15,"kg":12.5,"startReps":12,"inc":1.25,"restSec":75,"compound":false,"w5Bonus":true,"defaultNote":"Cable at wrist height · cross-body stretch","basis":"Week 4 cs-lateral: 12.5–15 kg × 9–10","estimated":false,"swaps":[{"name":"Chest-Supported DB Lateral","kg":12.5,"inc":1,"note":"Strict torso brace"}]},{"id":"rev-pec","name":"Reverse Pec Deck","muscle":"rear_delts","primary":"Rear Delts","secondary":["Upper Back"],"secondaryGroups":["back"],"sets":3,"lo":12,"hi":15,"kg":50,"startReps":12,"inc":2.5,"restSec":75,"compound":false,"w5Bonus":false,"defaultNote":"Neutral palms · sweep wide","basis":"Week 5 reverse pec deck: 50 kg × 10 @2","estimated":false,"swaps":[{"name":"Rear-Delt Cable Flye","kg":12.5,"inc":1.25,"note":"Crossed cables"}]},{"id":"bayesian-curl","name":"Bayesian Behind-the-Back Cable Curl","muscle":"biceps","primary":"Biceps (Long Head)","secondary":[],"secondaryGroups":[],"sets":4,"lo":10,"hi":14,"kg":15,"startReps":10,"inc":1.25,"restSec":90,"compound":false,"w5Bonus":false,"defaultNote":"Per side · arm slightly behind torso","basis":"Estimated from incline DB curl 20 kg × 7 — adjust W1","estimated":true,"swaps":[{"name":"Incline DB Curl","kg":20,"inc":1,"note":"Week 5 logged 20 kg × 7"}]}]},{"id":"lower-b","short":"L-B","label":"Lower B","name":"Day 4 · Lower B","focus":"Posterior Chain, Glutes & Calves","exercises":[{"id":"seat-curl-b","name":"Seated Leg Curl (Hip-Flexed)","muscle":"hamstrings","primary":"Hamstrings (Lengthened)","secondary":[],"secondaryGroups":[],"sets":4,"lo":8,"hi":10,"kg":60,"startReps":8,"inc":2.5,"restSec":120,"compound":false,"w5Bonus":false,"defaultNote":"Lap pad tight · full knee extension stretch","basis":"Week 5 seated leg curl: 61 kg × 8 @2","estimated":false,"swaps":[{"name":"Lying Leg Curl","kg":50,"inc":2.5,"note":"Keep pelvis down"}]},{"id":"pull-through","name":"Cable Pull-Through (Hinge)","muscle":"hamstrings","primary":"Glutes & Hamstrings","secondary":["Spinal Erectors"],"secondaryGroups":[],"sets":3,"lo":8,"hi":12,"kg":21.25,"startReps":8,"inc":1.25,"restSec":150,"compound":true,"w5Bonus":false,"defaultNote":"Lower-back-friendly hinge (replaces RDL)","basis":"Week 5 cable pull-through: 21.25 kg × 8 @2","estimated":false,"swaps":[{"name":"45° Weighted Back Extension","kg":20,"inc":2.5,"note":"Glute/ham hinge bias"}]},{"id":"lp-wide","name":"High / Wide-Stance Leg Press","muscle":"quads","primary":"Quads, Glutes & Adductors","secondary":["Hamstrings"],"secondaryGroups":["hamstrings"],"sets":3,"lo":8,"hi":10,"kg":165,"startReps":8,"inc":5,"restSec":180,"compound":true,"w5Bonus":false,"defaultNote":"Feet high & wide · deep hip flexion","basis":"Week 5 wide leg press: 165 kg × 8 @2","estimated":false,"swaps":[{"name":"Hack Squat (High Stance)","kg":160,"inc":5,"note":"Glute/quad bias"}]},{"id":"hip-adductor","name":"Hip Adductor Machine","muscle":"hamstrings","countsAsDirect":"adductors","primary":"Adductors (Inner Thigh)","secondary":["Glutes"],"secondaryGroups":["hamstrings"],"sets":2,"lo":10,"hi":14,"kg":60,"startReps":10,"inc":5,"restSec":90,"compound":false,"w5Bonus":false,"defaultNote":"Full stretch pause · fills out thigh thickness","basis":"New slot — dial in at 2 RIR on W1","estimated":true,"swaps":[{"name":"Bulgarian Split Squat","kg":20,"inc":2.5,"note":"Per DB; glute/quad/adductor"}]},{"id":"seat-calf","name":"Seated Calf Raise","muscle":"calves","primary":"Calves (Soleus)","secondary":[],"secondaryGroups":[],"sets":4,"lo":10,"hi":14,"kg":50,"startReps":10,"inc":2.5,"restSec":75,"compound":false,"w5Bonus":false,"defaultNote":"Plates only · 2 s bottom pause","basis":"Week 5 seated calf: 50 kg plates only × 8 @2","estimated":false,"swaps":[{"name":"Standing Calf Raise","kg":115,"inc":5,"note":"Straight knee"}]},{"id":"cable-crunch","name":"Cable / Hanging Crunch","muscle":"abs","primary":"Abs","secondary":[],"secondaryGroups":[],"sets":2,"lo":12,"hi":16,"kg":0,"startReps":12,"inc":2.5,"restSec":75,"compound":false,"w5Bonus":false,"defaultNote":"0 kg = BW hanging raise, or enter cable load","basis":"Week 5 cable crunch: BW × 12 @2","estimated":false,"swaps":[{"name":"Kneeling Cable Rope Crunch","kg":35,"inc":2.5,"note":"Ribs to pelvis"}]}]},{"id":"upper-c","short":"U-C","label":"Upper C","name":"Day 5 · Upper C","focus":"Chest/Lat Stretch + Dedicated Arms & Delts","exercises":[{"id":"dips","name":"Weighted Chest Dips","muscle":"chest","primary":"Lower / Mid Chest","secondary":["Triceps","Front Delts"],"secondaryGroups":["triceps"],"sets":4,"lo":8,"hi":10,"kg":0,"startReps":8,"inc":2.5,"restSec":150,"compound":true,"w5Bonus":true,"defaultNote":"0 kg = BW; add belt load once 10 reps hit","basis":"Week 5 dips: BW × 7 @2","estimated":false,"swaps":[{"name":"Low-Incline DB Press","kg":40,"inc":2.5,"note":"Per dumbbell"}]},{"id":"iliac-row","name":"Single-Arm Iliac Lat Row","muscle":"back","primary":"Lower Lats","secondary":["Biceps","Rear Delts"],"secondaryGroups":["biceps"],"sets":3,"lo":8,"hi":10,"kg":45,"startReps":8,"inc":2.5,"restSec":120,"compound":true,"w5Bonus":false,"defaultNote":"Pull elbow down toward hip","basis":"Week 5 iliac row: 45 kg × 7 @2","estimated":false,"swaps":[{"name":"Single-Arm Cable Lat Pulldown","kg":40,"inc":2.5,"note":"Kneeling or seated"}]},{"id":"hs-lat-c","name":"Hammer Strength Lateral Raise","muscle":"side_delts","primary":"Side Delts","secondary":[],"secondaryGroups":[],"sets":3,"lo":10,"hi":15,"kg":53,"startReps":10,"inc":2.5,"restSec":75,"compound":false,"w5Bonus":false,"defaultNote":"HS lateral raise machine","basis":"Week 5 HS lateral: 53 kg × 10 @2","estimated":false,"swaps":[{"name":"Cable Lateral Raise","kg":12.5,"inc":1.25,"note":"Constant tension"}]},{"id":"preacher-curl","name":"Machine Preacher Curl","muscle":"biceps","primary":"Biceps (Short Head)","secondary":["Brachialis"],"secondaryGroups":[],"sets":3,"lo":8,"hi":12,"kg":48,"startReps":10,"inc":2.5,"restSec":90,"compound":false,"w5Bonus":true,"defaultNote":"Full controlled stretch · no elbow bounce","basis":"Week 5 preacher curl: 48 kg × 10 @2","estimated":false,"swaps":[{"name":"EZ-Bar Preacher Curl","kg":35,"inc":2.5,"note":"Strict form"}]},{"id":"vbar-pushdown","name":"V-Handle / Rope Pushdown","muscle":"triceps","primary":"Triceps (Lat / Med Heads)","secondary":[],"secondaryGroups":[],"sets":4,"lo":10,"hi":14,"kg":32.5,"startReps":10,"inc":1.25,"restSec":90,"compound":false,"w5Bonus":false,"defaultNote":"Elbows pinned · full lockout","basis":"Week 5 pushdown: 32.5 kg × 10 @2","estimated":false,"swaps":[{"name":"Cable Rope Pushdown","kg":30,"inc":1.25,"note":"Flare rope at bottom"}]},{"id":"cable-hammer","name":"Cable Hammer Curl","muscle":"biceps","primary":"Brachioradialis & Biceps","secondary":["Forearms"],"secondaryGroups":[],"sets":2,"lo":10,"hi":14,"kg":30,"startReps":10,"inc":1.25,"restSec":75,"compound":false,"w5Bonus":false,"defaultNote":"Rope attachment · neutral wrist","basis":"Week 5 hammer curl: 30 kg × 10 @2","estimated":false,"swaps":[{"name":"DB Hammer Curl","kg":20,"inc":1,"note":"Per dumbbell"}]},{"id":"face-pull","name":"Cable Face Pull (External Rot.)","muscle":"rear_delts","primary":"Rear Delts & Rotator Cuff","secondary":["Upper Back"],"secondaryGroups":["back"],"sets":3,"lo":12,"hi":15,"kg":32.5,"startReps":12,"inc":1.25,"restSec":75,"compound":false,"w5Bonus":false,"defaultNote":"Pull rope apart toward forehead","basis":"Week 5 face pull: 32.5 kg × 10 @2","estimated":false,"swaps":[{"name":"CS Rear-Delt Raise","kg":15,"inc":1,"note":"Week 5 logged 15 kg × 10"}]}]}]};
+const KEY = DATA.meta.storageKey;
+
+function defaultState() {
+  return {
+    week: 1,
+    day: "upper-a",
+    tab: "train",
+    theme: "dark",
+    autoRest: true,
+    soundOn: true,
+    includeIndirect: false,
+    logs: {},
+    tgt: {},
+    eqNotes: {},
+    swaps: {},
+    syncUrl: "",
+    synced: {}
+  };
+}
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+    return Object.assign(defaultState(), raw || {});
+  } catch (_) {
+    return defaultState();
+  }
+}
+
+let S = loadState();
+if (!S.logs) S.logs = {};
+if (!S.tgt) S.tgt = {};
+if (!S.eqNotes) S.eqNotes = {};
+if (!S.swaps) S.swaps = {};
+if (!S.synced) S.synced = {};
+if (typeof S.syncUrl !== "string") S.syncUrl = "";
+
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
+};
+
+document.documentElement.setAttribute("data-theme", S.theme === "light" ? "light" : "dark");
+
+let toastTimer = null;
+function notify(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+// Session stopwatch
+let sessStart = null, sessElapsed = 0, sessInt = null;
+function currentSessSec() {
+  return sessElapsed + (sessStart ? Math.floor((Date.now() - sessStart) / 1000) : 0);
+}
+function startSessTimer() {
+  if (sessStart) return;
+  sessStart = Date.now();
+  if (!sessInt) {
+    sessInt = setInterval(() => {
+      const sp = document.getElementById("sessTimerDisp");
+      if (sp) sp.textContent = fmtSec(currentSessSec());
+    }, 1000);
+  }
+}
+function pauseSessTimer() {
+  if (!sessStart) return;
+  sessElapsed += Math.floor((Date.now() - sessStart) / 1000);
+  sessStart = null;
+  clearInterval(sessInt);
+  sessInt = null;
+}
+function resetSessTimer() {
+  pauseSessTimer();
+  sessElapsed = 0;
+  const sp = document.getElementById("sessTimerDisp");
+  if (sp) sp.textContent = "00:00";
+}
+
+// Rest countdown timer dock
+let restTotal = 0, restRemaining = 0, restPaused = false, restInt = null, restExLabel = "";
+function fmtSec(sec) {
+  const s = Math.max(0, Math.round(sec));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+function playChime() {
+  if (!S.soundOn) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      const ctx = new AudioCtx();
+      [523.25, 659.25].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.16);
+        osc.stop(ctx.currentTime + idx * 0.16 + 0.3);
+      });
+    }
+  } catch (_) {}
+  try { if (navigator.vibrate) navigator.vibrate([150, 80, 150]); } catch (_) {}
+}
+function updateRestUI() {
+  const dock = document.getElementById("restDock");
+  if (restTotal <= 0) {
+    dock.classList.remove("show");
+    return;
+  }
+  dock.classList.add("show");
+  document.getElementById("restLabel").textContent = "Rest · " + restExLabel;
+  document.getElementById("restTime").textContent = fmtSec(restRemaining);
+  document.getElementById("restToggle").textContent = restPaused ? "Resume" : "Pause";
+  const pct = restTotal > 0 ? Math.max(0, Math.min(100, (restRemaining / restTotal) * 100)) : 0;
+  document.getElementById("restProgFill").style.width = pct + "%";
+}
+function stopRest() {
+  clearInterval(restInt);
+  restInt = null;
+  restTotal = 0;
+  restRemaining = 0;
+  restPaused = false;
+  updateRestUI();
+}
+function startRest(seconds, exName) {
+  clearInterval(restInt);
+  restTotal = Math.max(15, seconds || 90);
+  restRemaining = restTotal;
+  restPaused = false;
+  restExLabel = exName || "Next set";
+  updateRestUI();
+  restInt = setInterval(() => {
+    if (restPaused) return;
+    restRemaining -= 1;
+    if (restRemaining <= 0) {
+      stopRest();
+      playChime();
+      notify("Rest complete — next set!");
+      return;
+    }
+    updateRestUI();
+  }, 1000);
+}
+document.getElementById("restMinus").onclick = () => {
+  restRemaining = Math.max(0, restRemaining - 15);
+  if (restRemaining === 0) { stopRest(); notify("Rest skipped."); return; }
+  updateRestUI();
+};
+document.getElementById("restPlus").onclick = () => {
+  restRemaining += 15;
+  if (restRemaining > restTotal) restTotal = restRemaining;
+  updateRestUI();
+};
+document.getElementById("restToggle").onclick = () => {
+  restPaused = !restPaused;
+  updateRestUI();
+};
+document.getElementById("restSkip").onclick = () => { stopRest(); };
+
+// Progression math (mirrors Python build_app.compute_target identically)
+function roundInc(val, inc) {
+  if (!inc || inc <= 0) return Math.round(val * 100) / 100;
+  return Math.round((Math.round(val / inc) * inc) * 100) / 100;
+}
+function activeVariant(ex) {
+  const idx = S.swaps[ex.id];
+  if (typeof idx === "number" && idx >= 1 && ex.swaps && ex.swaps[idx - 1]) {
+    const sw = ex.swaps[idx - 1];
+    return {
+      name: sw.name,
+      kg: +sw.kg,
+      inc: +sw.inc,
+      note: sw.note || ex.defaultNote,
+      basis: "Swapped alternative · " + (sw.note || ""),
+      swapped: true,
+      idx
+    };
+  }
+  return {
+    name: ex.name,
+    kg: +ex.kg,
+    inc: +ex.inc,
+    note: ex.defaultNote,
+    basis: ex.basis,
+    swapped: false,
+    idx: 0
+  };
+}
+function computeTarget(ex, w) {
+  const v = activeVariant(ex);
+  const baseSets = +ex.sets;
+  const baseKg = +v.kg;
+  const startReps = +ex.startReps;
+  const lo = +ex.lo;
+  const hi = +ex.hi;
+  const inc = +v.inc;
+
+  let sets = baseSets;
+  let kg = baseKg;
+  let reps = startReps;
+
+  if (w === 6) {
+    sets = Math.max(1, baseSets - 1);
+    kg = baseKg > 0 ? roundInc(baseKg * 0.9, inc) : 0;
+    reps = startReps;
+  } else {
+    for (let k = 2; k <= Math.min(w, 5); k++) {
+      reps += 1;
+      if (reps > hi) {
+        kg = Math.round((kg + inc) * 100) / 100;
+        reps = lo;
+      }
+    }
+    if (w === 5 && ex.w5Bonus) sets += 1;
+  }
+  return { sets, kg: +kg.toFixed(2), reps, lo, hi, restSec: +(ex.restSec || 90) };
+}
+function getT(ex, w) {
+  return Object.assign(computeTarget(ex, w), S.tgt[w + ":" + ex.id] || {});
+}
+const logKey = (w, dId, exId) => w + ":" + dId + ":" + exId;
+function exStatus(ex, w, dId) {
+  const t = getT(ex, w);
+  const done = (S.logs[logKey(w, dId, ex.id)] || []).filter(s => s.done);
+  if (!done.length) return ["", "Open"];
+  const hit = done.filter(s => +(s.kg || 0) >= t.kg && +(s.reps || 0) >= t.reps).length;
+  if (hit >= t.sets) return ["G", "Hit"];
+  if (hit >= Math.ceil(t.sets / 2) || done.every(s => +(s.kg || 0) >= t.kg && +(s.reps || 0) >= t.reps - 1)) {
+    return ["A", "Close"];
+  }
+  return ["R", "Miss"];
+}
+function dayHasAllLogged(d, w) {
+  return d.exercises.every(ex => (S.logs[logKey(w, d.id, ex.id)] || []).some(s => s.done));
+}
+function estMins(d, w) {
+  const totalSec = d.exercises.reduce((acc, ex) => {
+    const t = getT(ex, w);
+    return acc + t.sets * (t.restSec + 42);
+  }, 420);
+  return Math.round(totalSec / 60);
+}
+const fmtKg = kg => (+kg === 0 ? "BW" : (+kg) + " kg");
+const localDateStr = () => {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+};
+const defaultEffort = w => (w >= 4 && w <= 5 ? "Hard" : (w === 6 ? "Easy" : "Moderate"));
+function el(htmlStr) {
+  const t = document.createElement("template");
+  t.innerHTML = htmlStr.trim();
+  return t.content.firstChild;
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+function weekPct(w) {
+  let total = 0, hits = 0;
+  DATA.days.forEach(d => d.exercises.forEach(ex => {
+    total += 1;
+    if (exStatus(ex, w, d.id)[0] === "G") hits += 1;
+  }));
+  return total ? Math.round((100 * hits) / total) : 0;
+}
+
+function renderHeader() {
+  document.getElementById("rirBadge").textContent = DATA.weeks[S.week].rir + " RIR";
+  const autoBtn = document.getElementById("autoRestBtn");
+  autoBtn.classList.toggle("active", !!S.autoRest);
+  document.getElementById("themeBtn").textContent = S.theme === "light" ? "☾" : "☀";
+
+  const ws = document.getElementById("weekStrip");
+  ws.innerHTML = "";
+  [1, 2, 3, 4, 5, 6].forEach(w => {
+    const b = el(`<button class="wk-pill ${S.week === w ? "on" : ""}">W${w} · ${esc(DATA.weeks[w].label)}</button>`);
+    b.onclick = () => { S.week = w; save(); render(); };
+    ws.append(b);
+  });
+
+  const ds = document.getElementById("dayStrip");
+  ds.innerHTML = "";
+  if (S.tab === "train") {
+    ds.style.display = "flex";
+    DATA.days.forEach(d => {
+      const done = dayHasAllLogged(d, S.week);
+      const b = el(`<button class="day-pill ${S.day === d.id ? "on" : ""} ${done ? "done" : ""}"><span>${esc(d.short)}${done ? '<span class="dot"></span>' : ""}</span><small>${esc(d.label.split(" ")[0])}</small></button>`);
+      b.onclick = () => { S.day = d.id; save(); render(); };
+      ds.append(b);
+    });
+  } else {
+    ds.style.display = "none";
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.toggle("on", btn.dataset.tab === S.tab);
+  });
+}
+
+document.getElementById("autoRestBtn").onclick = () => {
+  S.autoRest = !S.autoRest;
+  save();
+  renderHeader();
+  notify(S.autoRest ? "Auto rest timer ON" : "Auto rest timer OFF");
+};
+document.getElementById("themeBtn").onclick = () => {
+  S.theme = S.theme === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", S.theme);
+  save();
+  renderHeader();
+};
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.onclick = () => { S.tab = btn.dataset.tab; save(); render(); window.scrollTo(0, 0); };
+});
+
+async function syncWorkout(payload, btn) {
+  const url = (S.syncUrl || "").trim();
+  if (!url) {
+    notify("Add your Apps Script Web App URL in the Sync tab first.");
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = "Syncing..."; }
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    let ok = res.ok;
+    try {
+      const j = await res.json();
+      if (j && j.ok === false) throw new Error(j.error || "Sync failed");
+      ok = true;
+    } catch (_) {}
+    if (!ok) throw new Error("HTTP " + res.status);
+    S.synced[payload.week + ":" + payload.dayId] = payload.date;
+    save();
+    notify("Synced " + payload.workoutType + " (" + payload.duration + " min) to Workout Log.");
+    render();
+  } catch (err) {
+    notify("Sync error: " + (err && err.message ? err.message : "Check URL & deployment access"));
+    if (btn) { btn.disabled = false; btn.textContent = "Finish & Sync to Workout Log"; }
+  }
+}
+
+let openSwapId = null;
+
+function renderTrain(m) {
+  const w = S.week;
+  const d = DATA.days.find(x => x.id === S.day) || DATA.days[0];
+  let hitCount = 0, loggedSets = 0, plannedSets = 0;
+
+  d.exercises.forEach(ex => {
+    const t = getT(ex, w);
+    plannedSets += t.sets;
+    const k = logKey(w, d.id, ex.id);
+    if (!S.logs[k]) {
+      S.logs[k] = Array.from({ length: t.sets }, () => ({ kg: t.kg, reps: "", rir: "", done: false }));
+    }
+    const doneRows = S.logs[k].filter(s => s.done);
+    loggedSets += doneRows.length;
+    if (exStatus(ex, w, d.id)[0] === "G") hitCount += 1;
+  });
+
+  const pct = plannedSets ? Math.min(100, Math.round((100 * loggedSets) / plannedSets)) : 0;
+  m.append(el(`
+    <div class="card day-banner">
+      <div class="row between">
+        <div style="min-width:0;">
+          <h2>${esc(d.name)}</h2>
+          <div class="muted">${esc(d.focus)} · ~${estMins(d, w)} min</div>
+        </div>
+        <span class="status-pill ${hitCount === d.exercises.length ? "G" : (loggedSets > 0 ? "A" : "")}">${hitCount}/${d.exercises.length} hit</span>
+      </div>
+      <div class="muted" style="margin-top:6px;">W${w} (${esc(DATA.weeks[w].label)}): ${esc(DATA.weeks[w].note)}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+  `));
+
+  d.exercises.forEach(ex => {
+    const v = activeVariant(ex);
+    const t = getT(ex, w);
+    const k = logKey(w, d.id, ex.id);
+    const st = exStatus(ex, w, d.id);
+    const eqVal = S.eqNotes[ex.id] !== undefined ? S.eqNotes[ex.id] : v.note;
+    const secChips = (ex.secondary || []).map(sc => `<span class="chip chip-sec">${esc(sc)}</span>`).join("");
+
+    const card = el(`
+      <div class="card" data-ex="${esc(ex.id)}">
+        <div class="ex-head">
+          <div style="min-width:0;">
+            <h3 class="ex-title">${esc(v.name)}</h3>
+            <div class="row" style="gap:5px;margin-top:5px;">
+              <span class="chip chip-primary">${esc(ex.primary)}</span>
+              ${secChips}
+              <span class="chip chip-rest tnum">⏱ ${fmtSec(t.restSec)}</span>
+            </div>
+          </div>
+          <div class="row" style="gap:5px;flex-wrap:nowrap;flex-shrink:0;">
+            <button class="swap-btn ${v.swapped ? "swapped" : ""}" data-swap="${esc(ex.id)}" title="Swap exercise" aria-label="Swap ${esc(ex.name)}">⇄</button>
+            <span class="status-pill ${st[0]}">${st[1]}</span>
+          </div>
+        </div>
+        <div class="target-line tnum">Target: <b>${t.sets} × ${t.reps}</b> <span class="muted">(${t.lo}–${t.hi})</span> @ <b>${fmtKg(t.kg)}</b> · ${DATA.weeks[w].rir} RIR</div>
+        <div class="${ex.estimated && !v.swapped ? "est-note" : "muted"}">${esc(v.basis)}</div>
+        <input class="eq-note-in" type="text" placeholder="Machine / plate setup note..." value="${esc(eqVal)}" aria-label="Equipment note for ${esc(v.name)}">
+      </div>
+    `);
+
+    if (openSwapId === ex.id) {
+      const drw = el(`<div class="swap-drawer"><div class="muted" style="font-weight:700;">Choose exercise variation (keeps logged sets intact)</div></div>`);
+      const origBtn = el(`<button class="swap-opt ${v.idx === 0 ? "on" : ""}"><span>${esc(ex.name)} (Default)</span><span class="muted">${fmtKg(ex.kg)}</span></button>`);
+      origBtn.onclick = () => {
+        delete S.swaps[ex.id];
+        S.eqNotes[ex.id] = ex.defaultNote;
+        openSwapId = null;
+        save();
+        render();
+        notify("Restored " + ex.name);
+      };
+      drw.append(origBtn);
+      (ex.swaps || []).forEach((sw, si) => {
+        const sb = el(`<button class="swap-opt ${v.idx === si + 1 ? "on" : ""}"><span>${esc(sw.name)}</span><span class="muted">${fmtKg(sw.kg)}</span></button>`);
+        sb.onclick = () => {
+          S.swaps[ex.id] = si + 1;
+          S.eqNotes[ex.id] = sw.note || ex.defaultNote;
+          // Update unlogged set rows to new default kg
+          const nt = getT(ex, w);
+          (S.logs[k] || []).forEach(s => { if (!s.done) s.kg = nt.kg; });
+          openSwapId = null;
+          save();
+          render();
+          notify("Swapped to " + sw.name + " (" + fmtKg(sw.kg) + ")");
+        };
+        drw.append(sb);
+      });
+      card.insertBefore(drw, card.querySelector(".target-line"));
+    }
+
+    card.querySelector(`[data-swap="${ex.id}"]`).onclick = () => {
+      openSwapId = openSwapId === ex.id ? null : ex.id;
+      render();
+    };
+    card.querySelector(".eq-note-in").onchange = ev => {
+      S.eqNotes[ex.id] = ev.target.value;
+      save();
+    };
+
+    card.append(el(`<div class="set-hdr"><span>#</span><span>kg</span><span>Reps</span><span>RIR</span><span>Done</span><span></span></div>`));
+    S.logs[k].forEach((s, idx) => {
+      const row = el(`
+        <div class="set-row ${s.done ? "done" : ""}">
+          <span class="set-idx tnum">${idx + 1}</span>
+          <input type="number" step="0.25" inputmode="decimal" value="${esc(s.kg)}" aria-label="Weight kg set ${idx + 1}">
+          <input type="number" inputmode="numeric" placeholder="${t.reps}" value="${esc(s.reps)}" aria-label="Reps set ${idx + 1}">
+          <input type="number" inputmode="numeric" placeholder="${DATA.weeks[w].rir.split("–")[0]}" value="${esc(s.rir)}" aria-label="RIR set ${idx + 1}">
+          <button class="done-btn ${s.done ? "checked" : ""}" aria-label="Mark set ${idx + 1} done">${s.done ? "✓" : "○"}</button>
+          <button class="del-btn" aria-label="Remove set ${idx + 1}">×</button>
+        </div>
+      `);
+      const [kgIn, rpIn, rirIn] = row.querySelectorAll("input");
+      const [doneBtn, delBtn] = row.querySelectorAll("button");
+
+      kgIn.onchange = () => { s.kg = kgIn.value; save(); render(); };
+      rpIn.onchange = () => {
+        s.reps = rpIn.value;
+        if (rpIn.value !== "" && !s.done) {
+          s.done = true;
+          startSessTimer();
+          if (S.autoRest) startRest(t.restSec, v.name);
+        }
+        save();
+        render();
+      };
+      rirIn.onchange = () => { s.rir = rirIn.value; save(); };
+      doneBtn.onclick = () => {
+        s.done = !s.done;
+        if (s.done) {
+          if (s.reps === "" && rpIn.value === "") s.reps = String(t.reps);
+          startSessTimer();
+          if (S.autoRest) startRest(t.restSec, v.name);
+        }
+        save();
+        render();
+      };
+      delBtn.onclick = () => {
+        S.logs[k].splice(idx, 1);
+        save();
+        render();
+      };
+      card.append(row);
+    });
+
+    const addBtn = el(`<button class="add-set-btn">+ Add set</button>`);
+    addBtn.onclick = () => {
+      const list = S.logs[k];
+      list.push({ kg: list.length ? list[list.length - 1].kg : t.kg, reps: "", rir: "", done: false });
+      save();
+      render();
+    };
+    card.append(addBtn);
+    m.append(card);
+  });
+  save();
+
+  // Finish & Sync Card
+  const syncedDate = S.synced[w + ":" + d.id];
+  const timerMin = Math.max(1, Math.round(currentSessSec() / 60));
+  const durDef = currentSessSec() >= 60 ? timerMin : estMins(d, w);
+  const effDef = defaultEffort(w);
+  const autoNote = `ULULU W${w} ${d.label} · ${hitCount}/${d.exercises.length} hit · ${DATA.weeks[w].rir} RIR`;
+
+  const syncCard = el(`
+    <div class="card">
+      <div class="row between">
+        <div><b>Finish Session</b> <span class="muted">· W${w} avg ${weekPct(w)}% hit</span></div>
+        <span class="status-pill ${syncedDate ? "G" : ""}">${syncedDate ? "Synced " + syncedDate : (S.syncUrl ? "Ready" : "No URL")}</span>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <span class="muted">Stopwatch: <b id="sessTimerDisp" class="tnum" style="color:var(--text);">${fmtSec(currentSessSec())}</b></span>
+        <button id="sessToggle" style="min-height:36px;padding:4px 10px;font-size:12.5px;">${sessStart ? "Pause" : "Start"}</button>
+        <button id="sessReset" style="min-height:36px;padding:4px 10px;font-size:12.5px;">Reset</button>
+      </div>
+      <div class="sync-grid">
+        <label>Date<input id="sDate" type="date" value="${localDateStr()}"></label>
+        <label>Duration (min)<input id="sDur" type="number" min="1" inputmode="numeric" value="${durDef}"></label>
+        <label>Effort<select id="sEff">${["Easy", "Moderate", "Hard"].map(x => `<option ${x === effDef ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      </div>
+      <input id="sNote" type="text" value="${esc(autoNote)}" style="width:100%;margin-top:8px;font-size:13px;" aria-label="Workout notes">
+      <button id="sSyncBtn" class="btn-green" style="width:100%;margin-top:8px;">${syncedDate ? "Re-sync to Workout Log" : "Finish & Sync to Workout Log"}</button>
+    </div>
+  `);
+  syncCard.querySelector("#sessToggle").onclick = () => { if (sessStart) pauseSessTimer(); else startSessTimer(); render(); };
+  syncCard.querySelector("#sessReset").onclick = () => { resetSessTimer(); render(); };
+  syncCard.querySelector("#sSyncBtn").onclick = ev => {
+    pauseSessTimer();
+    syncWorkout({
+      date: syncCard.querySelector("#sDate").value || localDateStr(),
+      workoutType: d.label,
+      dayId: d.id,
+      week: w,
+      duration: +(syncCard.querySelector("#sDur").value) || durDef,
+      effort: syncCard.querySelector("#sEff").value,
+      notes: syncCard.querySelector("#sNote").value,
+      state: S
+    }, ev.currentTarget);
+  };
+  m.append(syncCard);
+}
+
+function spark(vals) {
+  const valid = vals.filter(v => v != null);
+  if (!valid.length) return "—";
+  const mx = Math.max(...valid), mn = Math.min(...valid), W = 82, H = 22;
+  const pts = vals.map((v, i) => v == null ? null : [i * (W / 5), H - 3 - (mx === mn ? H / 2 - 2 : ((v - mn) / (mx - mn)) * (H - 6))]).filter(Boolean);
+  return `<svg width="${W}" height="${H}" aria-label="Volume trend"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pts.map(p => p.join(",")).join(" ")}" />${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="var(--accent)" />`).join("")}</svg>`;
+}
+
+function renderVolume(m) {
+  const w = S.week;
+  const card = el(`<div class="card"><div class="row between"><h2 style="margin:0;font-size:1.08rem;">Week ${w} Muscle Volume</h2><span class="muted">${esc(DATA.weeks[w].label)}</span></div></div>`);
+  const tog = el(`<div class="seg-toggle" style="margin-top:10px;"><button class="${!S.includeIndirect ? "on" : ""}">Direct sets only</button><button class="${S.includeIndirect ? "on" : ""}">Include 0.5× indirect</button></div>`);
+  const [bDir, bInd] = tog.querySelectorAll("button");
+  bDir.onclick = () => { S.includeIndirect = false; save(); render(); };
+  bInd.onclick = () => { S.includeIndirect = true; save(); render(); };
+  card.append(tog);
+
+  const planned = {}, done = {};
+  DATA.muscleGroups.forEach(g => { planned[g.id] = 0; done[g.id] = 0; });
+  DATA.days.forEach(d => d.exercises.forEach(ex => {
+    const t = getT(ex, w);
+    const dn = (S.logs[logKey(w, d.id, ex.id)] || []).filter(s => s.done).length;
+    const directKey = ex.countsAsDirect || ex.muscle;
+    if (planned[directKey] !== undefined) {
+      planned[directKey] += t.sets;
+      done[directKey] += dn;
+    }
+    if (S.includeIndirect && ex.secondaryGroups) {
+      ex.secondaryGroups.forEach(sg => {
+        if (planned[sg] !== undefined) {
+          planned[sg] += t.sets * 0.5;
+          done[sg] += dn * 0.5;
+        }
+      });
+    }
+  }));
+
+  DATA.muscleGroups.forEach(g => {
+    const p = Math.round(planned[g.id] * 10) / 10;
+    const dn = Math.round(done[g.id] * 10) / 10;
+    const maxScale = Math.max(g.mavHigh + 2, p, dn, 10);
+    const pPct = Math.min(100, (p / maxScale) * 100);
+    const dPct = Math.min(100, (dn / maxScale) * 100);
+
+    let zone = "Below MEV", zCls = "R", barCol = "var(--rose)";
+    if (p >= g.mavLow && p <= g.mavHigh) { zone = "In MAV"; zCls = "G"; barCol = "var(--green)"; }
+    else if (p > g.mavHigh) { zone = "High MAV"; zCls = "A"; barCol = "var(--accent)"; }
+    else if (p >= g.mev) { zone = "MEV+"; zCls = "A"; barCol = "var(--accent)"; }
+
+    card.append(el(`
+      <div class="vol-item">
+        <div class="row between" style="flex-wrap:nowrap;">
+          <div style="min-width:0;"><b>${esc(g.label)}</b> <span class="muted" style="font-size:11px;">(${g.mavLow}–${g.mavHigh} MAV)</span></div>
+          <div class="row" style="gap:6px;flex-wrap:nowrap;">
+            <span class="tnum" style="font-size:12.5px;font-weight:700;">${dn}/${p}</span>
+            <span class="status-pill ${zCls}" style="font-size:10.5px;padding:2px 7px;">${zone}</span>
+          </div>
+        </div>
+        <div class="vol-bar-bg">
+          <div class="vol-bar-plan" style="width:${pPct}%"></div>
+          <div class="vol-bar-done" style="width:${dPct}%;background:${dn > 0 ? barCol : "transparent"}"></div>
+        </div>
+      </div>
+    `));
+  });
+  m.append(card);
+
+  // 6-Week Compliance
+  let wkRows = `<tr><th>Metric</th>${[1, 2, 3, 4, 5, 6].map(x => `<th>W${x}</th>`).join("")}</tr>`;
+  wkRows += `<tr><td>% Targets Hit</td>${[1, 2, 3, 4, 5, 6].map(x => `<td class="tnum"><b>${weekPct(x)}%</b></td>`).join("")}</tr>`;
+  m.append(el(`<div class="card"><h3 style="margin:0 0 8px;">6-Week Target Compliance</h3><div class="table-wrap"><table>${wkRows}</table></div></div>`));
+
+  // Per-exercise e1RM & sparkline
+  let exRows = `<tr><th>Exercise</th>${[1, 2, 3, 4, 5, 6].map(x => `<th>W${x}</th>`).join("")}<th>Trend</th></tr>`;
+  DATA.days.forEach(d => d.exercises.forEach(ex => {
+    const v = activeVariant(ex);
+    const vols = [];
+    let cells = `<td>${esc(v.name)}</td>`;
+    for (let x = 1; x <= 6; x++) {
+      const L = (S.logs[logKey(x, d.id, ex.id)] || []).filter(s => s.done && s.reps !== "");
+      if (!L.length) { vols.push(null); cells += `<td class="muted">—</td>`; continue; }
+      const best = L.reduce((a, b) => (((+b.kg || 1) * (1 + (+b.reps) / 30)) > ((+a.kg || 1) * (1 + (+a.reps) / 30)) ? b : a));
+      vols.push(L.reduce((acc, s) => acc + ((+s.kg || 1) * (+s.reps)), 0));
+      cells += `<td class="tnum">${fmtKg(best.kg)}×${esc(best.reps)}</td>`;
+    }
+    exRows += `<tr>${cells}<td>${spark(vols)}</td></tr>`;
+  }));
+  m.append(el(`<div class="card"><h3 style="margin:0 0 6px;">Best Set &amp; Volume Trend</h3><div class="muted" style="margin-bottom:6px;">e1RM = (kg || 1) × (1 + reps/30) · bodyweight counted as 1 per rep.</div><div class="table-wrap"><table>${exRows}</table></div></div>`));
+}
+
+function renderPlan(m) {
+  const cal = [
+    ["Mon", "U-A", "upper"],
+    ["Tue", "L-A", "lower"],
+    ["Wed", "U-B", "upper"],
+    ["Thu", "Off", "off"],
+    ["Fri", "L-B", "lower"],
+    ["Sat", "U-C", "upper"],
+    ["Sun", "Off", "off"]
+  ];
+  m.append(el(`
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:1.08rem;">ULULU 5-Day Schedule</h2>
+      <div class="muted">Upper muscles hit 2–3×/wk in shorter, higher-quality sessions; lower body maintained at 2×/wk.</div>
+      <div class="cal-strip">${cal.map(([dy, lb, cls]) => `<div class="cal-cell ${cls}"><b>${dy}</b><br>${lb}</div>`).join("")}</div>
+      <div class="muted" style="margin-top:10px;"><b>Double progression:</b> Add +1 rep/set each week. Once past the top of the rep range, add the smallest load step (1.25–5 kg) and return to the bottom of the range. W5 adds +1 set on priority upper lifts (0–1 RIR). W6 deloads (−1 set, ~90% W1 load, 3 RIR).</div>
+    </div>
+  `));
+
+  DATA.days.forEach(d => {
+    const c = el(`<div class="card"><div class="row between" style="margin-bottom:6px;"><h3 style="margin:0;">${esc(d.name)}</h3><span class="muted">~${estMins(d, S.week)} min</span></div><div class="plan-row muted" style="font-size:10.5px;font-weight:700;"><span>EXERCISE</span><span>SETS</span><span>REPS</span><span>KG</span><span>REST s</span></div></div>`);
+    d.exercises.forEach(ex => {
+      const v = activeVariant(ex);
+      const t = getT(ex, S.week);
+      const r = el(`<div class="plan-row"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(v.name)}</span><input type="number" value="${t.sets}"><input type="number" value="${t.reps}"><input type="number" step="0.25" value="${t.kg}"><input type="number" step="15" value="${t.restSec}"></div>`);
+      const [sIn, rpIn, kgIn, rsIn] = r.querySelectorAll("input");
+      const update = () => {
+        S.tgt[S.week + ":" + ex.id] = { sets: +sIn.value, reps: +rpIn.value, kg: +kgIn.value, restSec: +rsIn.value };
+        save();
+      };
+      sIn.onchange = rpIn.onchange = kgIn.onchange = rsIn.onchange = update;
+      c.append(r);
+    });
+    const rb = el(`<button style="width:100%;min-height:38px;font-size:12.5px;margin-top:4px;">Reset W${S.week} targets for ${esc(d.label)}</button>`);
+    rb.onclick = () => {
+      d.exercises.forEach(ex => delete S.tgt[S.week + ":" + ex.id]);
+      save();
+      render();
+      notify("Reset W" + S.week + " targets for " + d.label);
+    };
+    c.append(rb);
+    m.append(c);
+  });
+}
+
+let deferredPrompt = null;
+let isAppInstalled = false;
+try {
+  isAppInstalled = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+} catch (_) {}
+
+function updateInstallHeader() {
+  const btn = document.getElementById("installHdrBtn");
+  if (btn) btn.hidden = !deferredPrompt || isAppInstalled;
+}
+async function triggerInstallPrompt() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  try {
+    const choice = await deferredPrompt.userChoice;
+    if (choice && choice.outcome === "accepted") {
+      isAppInstalled = true;
+      notify("Adding ULULU Lift to your Home Screen...");
+    }
+  } catch (_) {}
+  deferredPrompt = null;
+  updateInstallHeader();
+  if (S.tab === "sync") render();
+}
+document.getElementById("installHdrBtn").onclick = triggerInstallPrompt;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  updateInstallHeader();
+  if (S.tab === "sync") render();
+});
+window.addEventListener("appinstalled", () => {
+  isAppInstalled = true;
+  deferredPrompt = null;
+  updateInstallHeader();
+  notify("ULULU Lift installed to Home Screen!");
+  if (S.tab === "sync") render();
+});
+
+let resetArmed = false;
+function renderSync(m) {
+  const installCard = el(`
+    <div class="card">
+      <div class="row between">
+        <h2 style="margin:0;font-size:1.08rem;">Install App (Add to Home Screen)</h2>
+        ${isAppInstalled ? '<span class="status-pill G">Installed ✓</span>' : ""}
+      </div>
+      ${isAppInstalled
+        ? '<div class="muted" style="margin-top:6px;">Installed on Home Screen ✓ — running in standalone app mode with offline cache.</div>'
+        : (deferredPrompt
+            ? '<div class="muted" style="margin-top:6px;">Tap below to install <b>ULULU Lift</b> directly to your phone’s Home Screen for full-screen, offline use.</div><button id="installCardBtn" class="btn-primary" style="width:100%;margin-top:10px;">Add to Home Screen</button>'
+            : '<div class="muted" style="margin-top:6px;"><b>Chrome (Android):</b> tap <b>⋮ → Add to Home screen / Install app</b>.<br><b>Samsung Internet:</b> tap <b>☰ → Add page to → Home screen</b>.</div>')
+      }
+    </div>
+  `);
+  const icBtn = installCard.querySelector("#installCardBtn");
+  if (icBtn) icBtn.onclick = triggerInstallPrompt;
+  m.append(installCard);
+
+  const sc = el(`
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:1.08rem;">Google Sheet Auto-Sync</h2>
+      <div class="muted">Compatible directly with your existing <b>Workout Log</b> Google Sheet Apps Script Web App URL.</div>
+      <input id="urlIn" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(S.syncUrl)}" style="width:100%;margin-top:10px;font-size:13px;">
+      <div class="row" style="margin-top:8px;">
+        <button id="saveUrl" class="btn-primary" style="flex:1;">Save URL</button>
+        <button id="pingUrl" style="flex:1;">Test Sync</button>
+      </div>
+    </div>
+  `);
+  sc.querySelector("#saveUrl").onclick = () => {
+    S.syncUrl = sc.querySelector("#urlIn").value.trim();
+    save();
+    notify(S.syncUrl ? "Sync URL saved." : "Sync URL cleared.");
+  };
+  sc.querySelector("#pingUrl").onclick = async ev => {
+    const u = sc.querySelector("#urlIn").value.trim();
+    if (!u) { notify("Enter your Apps Script Web App URL first."); return; }
+    S.syncUrl = u; save();
+    const btn = ev.currentTarget; btn.disabled = true; btn.textContent = "Testing...";
+    try {
+      const res = await fetch(u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "ping" }) });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      notify("Connected to Workout Log successfully.");
+    } catch (err) {
+      notify("Test failed: " + (err && err.message ? err.message : "Check deployment access"));
+    } finally {
+      btn.disabled = false; btn.textContent = "Test Sync";
+    }
+  };
+  m.append(sc);
+
+  const pref = el(`
+    <div class="card">
+      <h3 style="margin:0 0 8px;">Rest Timer Preferences</h3>
+      <div class="row">
+        <button id="pAuto" class="${S.autoRest ? "btn-green" : ""}" style="flex:1;">Auto-Rest: ${S.autoRest ? "ON" : "OFF"}</button>
+        <button id="pSound" class="${S.soundOn ? "btn-green" : ""}" style="flex:1;">Chime &amp; Vibrate: ${S.soundOn ? "ON" : "OFF"}</button>
+      </div>
+    </div>
+  `);
+  pref.querySelector("#pAuto").onclick = () => { S.autoRest = !S.autoRest; save(); render(); };
+  pref.querySelector("#pSound").onclick = () => { S.soundOn = !S.soundOn; save(); if (S.soundOn) playChime(); render(); };
+  m.append(pref);
+
+  const bk = el(`
+    <div class="card">
+      <h3 style="margin:0 0 6px;">Backup &amp; Restore</h3>
+      <div class="muted">Stored locally under <code>${esc(KEY)}</code>. Export anytime as JSON.</div>
+      <div class="row" style="margin-top:10px;">
+        <button id="exBtn" style="flex:1;">Export JSON</button>
+        <label style="flex:1;display:block;">
+          <input id="imIn" type="file" accept=".json" style="display:none;">
+          <span style="display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);font-weight:600;cursor:pointer;">Import JSON</span>
+        </label>
+      </div>
+      <button id="rsBtn" class="btn-danger" style="width:100%;margin-top:8px;">${resetArmed ? "Tap again to confirm full reset" : "Reset All Logs"}</button>
+    </div>
+  `);
+  bk.querySelector("#exBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify({ app: DATA.meta.appId, version: DATA.meta.version, state: S }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ululu-hypertrophy-backup-" + localDateStr() + ".json";
+    a.click();
+    notify("JSON backup exported.");
+  };
+  bk.querySelector("#imIn").onchange = ev => {
+    const f = ev.target.files[0];
+    if (!f) return;
+    f.text().then(txt => {
+      try {
+        const j = JSON.parse(txt);
+        if (j.app !== DATA.meta.appId || !j.state) throw new Error("Wrong format");
+        const curUrl = S.syncUrl;
+        S = Object.assign(defaultState(), j.state);
+        if (!S.syncUrl && curUrl) S.syncUrl = curUrl;
+        save();
+        document.documentElement.setAttribute("data-theme", S.theme === "light" ? "light" : "dark");
+        render();
+        notify("Imported ULULU workout backup.");
+      } catch (_) {
+        notify("That file is not a valid ULULU backup.");
+      }
+    });
+  };
+  bk.querySelector("#rsBtn").onclick = () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      render();
+      setTimeout(() => { if (resetArmed) { resetArmed = false; render(); } }, 4000);
+      return;
+    }
+    resetArmed = false;
+    const curUrl = S.syncUrl;
+    S = defaultState();
+    S.syncUrl = curUrl;
+    save();
+    stopRest();
+    resetSessTimer();
+    render();
+    notify("All workout logs reset.");
+  };
+  m.append(bk);
+}
+
+function render() {
+  renderHeader();
+  const m = document.getElementById("main");
+  m.innerHTML = "";
+  ({ train: renderTrain, volume: renderVolume, plan: renderPlan, sync: renderSync })[S.tab](m);
+}
+
+// Register service worker safely (ignored on file:// origins)
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+render();
+</script>
+</body>
+</html>
